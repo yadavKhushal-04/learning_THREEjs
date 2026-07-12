@@ -1,6 +1,7 @@
-import * as THREE from 'three';
+import * as THREE from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import getStarField from './getStarField.js'
+import { getFresnelMat } from './getFresnelMat.js'
 
 const h = window.innerHeight;
 const w = window.innerWidth;
@@ -22,29 +23,59 @@ const earthGroup = new THREE.Group();
 earthGroup.rotation.z = -23.4 * (Math.PI/180);
 scene.add(earthGroup);
 
-const geo = new THREE.IcosahedronGeometry(2, 15);
+const geo = new THREE.IcosahedronGeometry(2, 18);
 
 const loader = new THREE.TextureLoader();
 const mat = new THREE.MeshStandardMaterial({
     // color: 'white',
-    map: loader.load('/assets/earth_map.jpg'),
+    map: loader.load('/assets/earth_daymap.jpg'),
     // flatShading: true
 });
 const earth = new THREE.Mesh(geo, mat);
 earthGroup.add(earth);
 
-const stars = new getStarField({numStars: 2000});
+const nightMat = new THREE.MeshBasicMaterial({
+    map: loader.load('/assets/earth_map.jpg'),
+    blending: THREE.AdditiveBlending
+});
+
+const nightMesh = new THREE.Mesh(geo, nightMat);
+earthGroup.add(nightMesh);
+
+//to add clouds
+
+// const cloudMat = new THREE.MeshBasicMaterial({
+//     map: loader.load('/assets/earth_clouds.jpg'),
+//     blending: THREE.AdditiveBlending
+// });
+// const cloudMesh = new THREE.Mesh(geo, cloudMat);
+// cloudMesh.scale.setScalar(1.01);
+// earthGroup.add(cloudMesh);
+
+const FresnelMat = getFresnelMat();
+const glowMesh = new THREE.Mesh(geo, FresnelMat);
+glowMesh.scale.setScalar(1.001);
+earthGroup.add(glowMesh);
+
+const stars = new getStarField({numStars: 8000});
 scene.add(stars);
 
-const hemiLight = new THREE.HemisphereLight(
-    'blue', 'yellow'
-    // 'blue'
-);
-scene.add(hemiLight);
+// const hemiLight = new THREE.HemisphereLight(
+//     // 'blue', 'yellow'
+//     0xffffff, 0x444444
+//     // 'blue'
+// );
+// scene.add(hemiLight);
 
+const sunLight = new THREE.DirectionalLight(0xffffff);
+sunLight.position.set(-5, -4, 3);
+scene.add(sunLight);
 // renderer.render(scene, camera);
 function animate(t){
-    earth.rotation.y = t*0.0001;
+    earth.rotation.y = t*0.00004;
+    nightMesh.rotation.y = t*0.00004;
+    // cloudMesh.rotation.y = t*0.00004;
+    glowMesh.rotation.y = t*0.00004;
     // earth.rotation.y = Math.PI;
     controls.update();
     renderer.render(scene, camera);
